@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,11 +38,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_filters',
+
+    'rest_framework',
+     'djoser',
+
+    # our addtion
     'playground',
     'debug_toolbar',
     'tags',
     'store',
-    'likes'
+    'likes',  
+    'core'
 
 ]
 
@@ -53,7 +61,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
+    "debug_toolbar.middleware.DebugToolbarMiddleware", #I added this 
 ]
 INTERNAL_IPS = [
     # ...
@@ -86,8 +94,12 @@ WSGI_APPLICATION = 'storferont.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'storefront2', #database name ar models gula hocche table name field gula column name 
+        'USER': 'root',
+        'PASSWORD': '1234',   # empty string
+        'HOST': 'localhost',
+        'PORT': '3306',
     }
 }
 
@@ -132,3 +144,27 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+REST_FRAMEWORK = {
+   'COERCE_DECIMAL_TO_STRING' : False,
+   'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+} #this part is importent ; eita json file e decimal data ke string hote atkay
+
+DJOSER={
+    'SERIALIZERS':{
+ 'user_create':'core.serializers.UserCreateSerializer',
+ 'current_user':'core.serializers.UserSerializer'} 
+}
+AUTH_USER_MODEL = 'core.user'
+
+# settings.py
+
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1), # Access token 60 min por expire hobe
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),    # Refresh token 1 din valid thakbe
+    'AUTH_HEADER_TYPES': ('JWT',),                  # Header e 'JWT <token>' likhte hobe
+}

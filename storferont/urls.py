@@ -18,8 +18,13 @@ from django.contrib import admin
 from django.urls import path , include
 import debug_toolbar
 #hello
+admin.site.site_header = 'storefront Admin ' 
+admin.site.index_title = 'dokaan'
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('playground/',include('playground.urls')),
-    path('__debug__/',include(debug_toolbar.urls))
+    path('playground/',include('playground.urls')), #added by me mane playground e gele sei url playground app er url e ache 
+    path('store/',include('store.urls')),
+    path('__debug__/',include(debug_toolbar.urls)) ,# debug toolbar debugging e kaaje lage 
+    path('auth/',include('djoser.urls')),
+    path('auth/', include('djoser.urls.jwt'))
 ]

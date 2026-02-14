@@ -16,11 +16,16 @@
     {% if name %}
 
 <h1> hello I am {{name}} ...trying to learn django </h1>
-
-{% else %}
-<h1> hello world</h1>
-
 {% endif %}
+<h3>Order Bill Report</h3>
+<ol>
+    {% for p in not %}
+    <li>
+        {{ p.first_name}}  {{p.completed_order}}
+    </li>
+    {% endfor %}
+</ol>
+
 
 </body>
 

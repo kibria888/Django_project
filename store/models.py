@@ -1,6 +1,8 @@
 from django.db import models
-
-# Create your models here.
+from django.core.validators import MinValueValidator #validation er jonno lage 
+from uuid import uuid4
+from django.conf import settings
+ # Create your models here.
 
 
 class Promotion(models.Model) :
@@ -16,35 +18,40 @@ class Customer(models.Model):
     ('S' , 'SILVER'),
     ('G' , 'GOLD')
     ]
-    
-    first_name = models.CharField(max_length = 255)
-    last_name  = models.CharField (max_length = 255)
-    email      = models.EmailField(max_length=254,unique=True)
     phone      = models.CharField(max_length = 255)
-    birth_date = models.DateField(null=True)
+    birth_date = models.DateField(null=True)  #null is work for db only ...but user is force to give ...blank allow user not to give any value to a field
     membership = models.CharField(max_length = 1 ,choices = MEMBERSHIP_CHOICES ,default = 'B')
     promotions = models.ManyToManyField(Promotion ,blank = True) # it is good to use blank with many to many relations 
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='customer')
     class Meta :
-        indexes  = [
-                      models.Index(fields =['last_name' , 'first_name'] )
-        ] 
+       pass
+    def __str__(self):
+        return f"{self.user.first_name} {self.user.last_name}"
 class Collection(models.Model):
     title            = models.CharField(max_length = 20 )
     featured_product = models.ForeignKey('Product',on_delete = models.SET_NULL ,null =True ,related_name = '+') 
-
-
+    def __str__(self):
+        return self.title
+    class Meta:
+        ordering = ['title']
 
 
 class Product(models.Model):
     title       = models.CharField(max_length = 255)
     slug        = models.SlugField()
-    description = models.TextField()
-    unit_price       = models.DecimalField(max_digits=6,decimal_places = 2)
-    inventory   = models.IntegerField()
-    collection  = models.ForeignKey(Collection ,on_delete = models.PROTECT)
-
-
-
+    description = models.TextField(null =True ,blank = True) 
+    unit_price  = models.DecimalField(max_digits=6,
+                                      decimal_places = 2 ,
+                                      validators =[MinValueValidator(1)])
+    inventory   = models.IntegerField(validators =[MinValueValidator(0)])
+    last_update = models.DateTimeField(auto_now = True)
+    collection  = models.ForeignKey(Collection ,on_delete = models.PROTECT,related_name='products')
+    promotions  = models.ManyToManyField(Promotion)
+    #promotions = models.ManyToManyField(Promotion, related_name='products')
+    def __str__(self):
+        return self.title
+    class Meta:
+        ordering = ['title']
 class Order(models.Model):
     PAYMENT_CONDITION =[
         ('P','Pending'),
@@ -55,10 +62,17 @@ class Order(models.Model):
     payment_status = models.CharField(max_length = 1 ,choices = PAYMENT_CONDITION , default = 'P')
     customer       = models.ForeignKey(Customer ,on_delete = models.PROTECT)
 
+    class Meta:
+        permissions = [
+            ('class_order' ,'Can Cancel Order')
+
+        ]
+
 class OrderItem(models.Model):
-    order      = models.ForeignKey(Order,on_delete =models.CASCADE)
+    order      = models.ForeignKey(Order,on_delete =models.CASCADE) # eikhane order Item child order parent 
     product    = models.ForeignKey(Product , on_delete = models.PROTECT)
-    quantity   = models.PositiveSmallIntegerField(default =1)
+    quantity   = models.PositiveSmallIntegerField(default =1 ,validators =[MinValueValidator(1)]) #ei validators doesnt work on inline systems 
+    
     unit_price = models.DecimalField(max_digits = 6 ,decimal_places = 2)
 
 class Address(models.Model):
@@ -69,10 +83,22 @@ class Address(models.Model):
     zip_code = models.CharField(max_length =20) 
 
 class Cart(models.Model) :
+    id = models.UUIDField(primary_key=True,default=uuid4)
     created_at = models.DateTimeField(auto_now_add =True) 
 
 class CartItem(models.Model) :
       
-    cart     = models.ForeignKey(Cart ,on_delete = models.CASCADE)  
+    cart     = models.ForeignKey(Cart ,on_delete = models.CASCADE,related_name = 'items')  
     product  = models.ForeignKey(Product , on_delete = models.CASCADE)
     quantity = models.PositiveSmallIntegerField() 
+    class Meta:
+        unique_together = [['product','cart']]
+
+
+class Review(models.Model):
+    product = models.ForeignKey(Product,on_delete=models.CASCADE,   related_name='reviews')
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    date = models.DateField(auto_now=True)
+
+
