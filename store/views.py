@@ -7,14 +7,14 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet,GenericViewSet
 from rest_framework.mixins import CreateModelMixin ,DestroyModelMixin ,RetrieveModelMixin
 from rest_framework.pagination import PageNumberPagination
-from .models import Product ,Collection ,OrderItem,Review,Cart,CartItem,Customer
-from .serializers import ProductSerializer ,CollectionSerializer,ReviewSerializer,CartSerializer,CartItemSerializer,AddCartItemSerializer ,UpdateCartItemSerializer,CustomerSerializer
+from .models import Product ,Collection ,OrderItem,Review,Cart,CartItem,Customer,Order
+from .serializers import ProductSerializer ,CollectionSerializer,ReviewSerializer,CartSerializer,CartItemSerializer,AddCartItemSerializer ,UpdateCartItemSerializer,CustomerSerializer,OrderSerializer,UpdateOrderSerializer,CreateOrderSerializer
 from django.db.models.aggregates import Count ,Max ,Min,Avg,Sum #  ***this method are only applicable in views.py file please remember it ***
 # Create your views here.
 from .filter import ProductFilter
 from .pagination import ProductPagination
 
-from .permissions import AdminDelorUser,AdminOrUserRead,AdminOrReadOnly
+from .permissions import AdminDelorUser,AdminOrUserRead,AdminOrReadOnly,FullDjangoMOdelPermissions
 
 class ProductViewSet(ModelViewSet):
     queryset= Product.objects.all()
@@ -202,11 +202,15 @@ class CartItemViewSet(ModelViewSet):
 class CustomerViewSet(ModelViewSet):
     queryset = Customer.objects.all()
     serializer_class = CustomerSerializer
-    permission_classes = [permissions.DjangoModelPermissions]
+    permission_classes = [FullDjangoMOdelPermissions]
+
+    @action(detail=True,permission_classes =[permissions.DjangoModelPermissions] )
+    def view_history(self,request,pk):
+        return Response('Ok')
 
     @action(detail = False ,methods = ['GET','PUT'],permission_classes = [permissions.IsAuthenticated]) #actions ar method er parthokko bujte hobe re
     def me(self,request):
-        (customer,created)= Customer.objects.get_or_create(user_id= request.user.id )
+        customer= Customer.objects.get(user_id= request.user.id )
         if request.method == 'GET':
             
             serializer = CustomerSerializer(customer)
@@ -217,3 +221,51 @@ class CustomerViewSet(ModelViewSet):
             serializer.save()
             return Response(serializer.data)
         
+
+class OrderViewSet(ModelViewSet):
+    http_method_names = ['get','post','delete','patch','head','options']
+
+    serializer_class = OrderSerializer
+    permission_classes =[permissions.IsAuthenticated]
+
+    def get_permissions(self):
+        if self.request.method in ['PATCH','DELETE']:
+            return [permissions.IsAdminUser()]
+        return [permissions.IsAuthenticated()]
+    
+
+    def create(self, request, *args, **kwargs):
+        serializer = CreateOrderSerializer(data = request.data,context ={'user_id':self.request.user.id} ) #type:ignore
+        serializer.is_valid(raise_exception=True)
+        order  =serializer.save()
+        serializer = OrderSerializer(order)
+        return Response(serializer.data)
+
+
+    def get_serializer_class(self):
+        
+        if self.request.method == 'POST':
+            return CreateOrderSerializer 
+        elif self.request.method == 'PATCH':
+            return UpdateOrderSerializer
+        return OrderSerializer
+
+
+
+    def get_queryset(self):
+
+        if self.request.user.is_staff:
+            return Order.objects.all()
+        id = Customer.objects.only('id').get(user_id = self.request.user.id) # type: ignore
+        return Order.objects.filter(customer_id =id)
+       
+
+    
+
+
+
+
+
+
+
+    

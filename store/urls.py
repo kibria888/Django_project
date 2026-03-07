@@ -9,6 +9,7 @@ router.register('products',views.ProductViewSet,basename = "product")
 router.register('collections',views.CollectionViewset)
 router.register('cart',views.CartviewSet)
 router.register('customers',views.CustomerViewSet)
+router.register('Orders',views.OrderViewSet,basename='Order')
 
 products_router = routers.NestedDefaultRouter(router,'products',lookup = 'product')  #look up mainly search e use hoy example:pp.com/product/2/review eikhane look up er jonno hobe product_pk = 2
 products_router.register('reviews',views.ReviewViewSet,basename= "product-reviews")
@@ -18,8 +19,11 @@ cart_router = routers.NestedDefaultRouter(router,'cart',lookup = 'cart')
 cart_router.register('items',views.CartItemViewSet,basename ='cart-items')
 #base name actually odrissho naam eita dekha jay na ...but get_queryset use korle eita deya mandatory
 
+#order_router =  routers.NestedDefaultRouter(router,'order',lookup = 'order')
+#order_router.register('items',views.OrderItemViewSet,basename ='order-items' )
 
-urlpatterns = router.urls + cart_router.urls +products_router.urls
+
+urlpatterns = router.urls + cart_router.urls +products_router.urls 
 #urlconfig
 
 

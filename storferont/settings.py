@@ -11,7 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
-from datetime import timedelta
+from datetime import timedelta # ami nije eita import korechi
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     'django_filters',
 
     'rest_framework',
-     'djoser',
+     'djoser', # mainly authentication er jonno lage and pre built api end points dey
 
     # our addtion
     'playground',
@@ -147,11 +147,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 REST_FRAMEWORK = {
-   'COERCE_DECIMAL_TO_STRING' : False,
+   'COERCE_DECIMAL_TO_STRING' : False,#this part is importent ; eita json file e decimal data ke string hote atkay
+
    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication', #ei part taa djsoer er website theke niya aschi ..Framework authentication strategies tuple:
     ),
-} #this part is importent ; eita json file e decimal data ke string hote atkay
+
+    #'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
+} 
 
 DJOSER={
     'SERIALIZERS':{

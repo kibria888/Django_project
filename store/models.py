@@ -24,7 +24,9 @@ class Customer(models.Model):
     promotions = models.ManyToManyField(Promotion ,blank = True) # it is good to use blank with many to many relations 
     user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='customer')
     class Meta :
-       pass
+       permissions = [
+           ('view_history' ,'Can See Customer History')
+       ]
     def __str__(self):
         return f"{self.user.first_name} {self.user.last_name}"
 class Collection(models.Model):
@@ -69,7 +71,7 @@ class Order(models.Model):
         ]
 
 class OrderItem(models.Model):
-    order      = models.ForeignKey(Order,on_delete =models.CASCADE) # eikhane order Item child order parent 
+    order      = models.ForeignKey(Order,on_delete =models.CASCADE,related_name='items') # eikhane order Item child order parent 
     product    = models.ForeignKey(Product , on_delete = models.PROTECT)
     quantity   = models.PositiveSmallIntegerField(default =1 ,validators =[MinValueValidator(1)]) #ei validators doesnt work on inline systems 
     

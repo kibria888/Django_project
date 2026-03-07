@@ -25,6 +25,6 @@ urlpatterns = [
     path('playground/',include('playground.urls')), #added by me mane playground e gele sei url playground app er url e ache 
     path('store/',include('store.urls')),
     path('__debug__/',include(debug_toolbar.urls)) ,# debug toolbar debugging e kaaje lage 
-    path('auth/',include('djoser.urls')),
-    path('auth/', include('djoser.urls.jwt'))
+    path('auth/',include('djoser.urls')), # eita actually read level er data dey like auth/users +auth/users/me or id btw pass reset eo lage
+    path('auth/', include('djoser.urls.jwt')) # eita login level er info dey like auth/jwt/create or refresh or verify eigula dey
 ]
