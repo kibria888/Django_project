@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import os
 from pathlib import Path
 from datetime import timedelta # ami nije eita import korechi
 
@@ -95,7 +95,7 @@ WSGI_APPLICATION = 'storferont.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'storefront2', #database name ar models gula hocche table name field gula column name 
+        'NAME': 'storefront3', #database name ar models gula hocche table name field gula column name 
         'USER': 'root',
         'PASSWORD': '1234',   # empty string
         'HOST': 'localhost',
@@ -139,6 +139,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR ,'media')
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

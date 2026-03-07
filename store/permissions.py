@@ -7,7 +7,7 @@ class AdminOrReadOnly(permissions.BasePermission):
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
             return True
-        return bool(request.user and request.user.is_stuff)
+        return bool(request.user and request.user.is_staff)
     
 
 
@@ -17,13 +17,13 @@ class AdminOrUserRead(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return bool(request.user and request.user.is_authenticated)
         else :
-            return bool(request.user and request.user.is_stuff)
+            return bool(request.user and request.user.is_staff)
 
 
 class AdminDelorUser(permissions.BasePermission):
     def has_permission(self, request, view):
         if request.method == 'DELETE':
-            return bool(request.user and request.user.is_stuff)
+            return bool(request.user and request.user.is_staff)
         else:
             return bool(request.user and request.user.is_authenticated)
         
