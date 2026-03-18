@@ -1,0 +1,23 @@
+body { 
+  margin: 0;
+  padding: 0;
+  overflow: hidden; 
+}
+
+.home-page { 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FFFEFE;
+  /* These ensure the container fills the screen */
+  height: 100vh;
+  width: 100vw;
+}
+.logo {
+  /* This ensures the image stays within the screen boundaries */
+  max-width: 100%;
+  max-height: 100%;
+
+  /* This tells the image: "Show the whole thing, don't crop it" */
+  object-fit: contain; 
+}

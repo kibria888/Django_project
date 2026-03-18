@@ -1,7 +1,7 @@
 from gettext import translation
 from rest_framework import serializers
 from decimal import  Decimal
-from .models import Product ,Collection ,Review,Cart,CartItem,Customer,Order,OrderItem
+from .models import Product,ProductImage ,Collection ,Review,Cart,CartItem,Customer,Order,OrderItem
 from django.db.models.aggregates import Count ,Max ,Min,Avg,Sum
 from django.db import transaction
 from core.serializers import UserSerializer
@@ -19,10 +19,19 @@ class CollectionSerializer(serializers.ModelSerializer) :
         fields = ['id' ,'title','featured_product','product_count']
 
     
+class ProductImageSerializer(serializers.ModelSerializer):
+    def create(self, validated_data):
+        product_id  = self.context['product_id'] 
+        return ProductImage.objects.create(product_id = product_id ,**validated_data)
+    
+    class Meta:
+        model = ProductImage 
+        fields = ['id' , 'image']
 
 
 class ProductSerializer(serializers.ModelSerializer):
     # Keep explicit definitions for customized fields
+    images = ProductImageSerializer(many = True ,read_only = True) 
     price = serializers.DecimalField(
         max_digits=6, 
         decimal_places=2, 
@@ -36,7 +45,7 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         # Include the inferred fields (id, title) and your custom ones
-        fields = ['id', 'title', 'price', 'price_with_tax', 'collection' ,'slug', 'description','inventory']
+        fields = ['id', 'title', 'price', 'price_with_tax', 'collection' ,'slug', 'description','inventory','images']
    
     def taxed_price(self , product: Product):
         return product.unit_price * Decimal(1.1)
@@ -57,7 +66,6 @@ class ProductSerializer(serializers.ModelSerializer):
     #   queryset=Collection.objects.all(),
     #   view_name='collection-detail')
     
-
 
 
 

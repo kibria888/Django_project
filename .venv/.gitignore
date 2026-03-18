@@ -1,0 +1,15 @@
+# created by virtualenv automatically
+# Python virtual environment (খুবই জরুরি)
+venv/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# MySQL/Database related (এগুলোই তোমাকে আটকাতে হবে)
+*.sql
+.env
+db.sqlite3
+
+# VS Code config
+.vscode/

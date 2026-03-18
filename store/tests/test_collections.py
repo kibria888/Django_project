@@ -1,0 +1,94 @@
+from rest_framework.test import APIClient
+from rest_framework import status
+import pytest
+from django.contrib.auth.models import User
+from store.models import Collection ,Product
+from model_bakery import baker
+
+@pytest.fixture
+def create_collection(api_client):
+    def do_create_collection(collection):
+            return api_client.post('/store/collections/' , collection)
+    
+    return do_create_collection
+
+@pytest.mark.django_db
+class TestCreateCollection:
+
+    #@pytest.mark.skip
+    def test_if_user_is_not_authenticated_return_401(self,create_collection):
+        #AAA(Arrenge ,Act,Asert)
+
+        #Arrange
+        # ei jaygay authenticate nai means eita authenticated e na 
+
+        #Act :
+        response  = create_collection({'title': 'a'})
+         
+        #assertion:
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_if_user_is_authenticated_but_not_admin_return_403(self,authenticate,create_collection):
+        #AAA(Arrenge ,Act,Asert)
+
+        #Arrange
+        authenticate(False) #eikhane authenticate ache mane user kintu authenticated kintu is_staff = false deya mane se admin na 
+
+        #Act :
+        
+     
+
+        response  = create_collection({'title' : 'a'})
+         
+        #assertion:
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+    def test_if_data_invalid_return_400(self,authenticate,create_collection):
+        #AAA(Arrenge ,Act,Asert)
+
+        #Arrange
+        authenticate(True) # ei khane authenticated and True deya mane se admin o 
+
+        #Act :
+       
+       
+
+        response  = create_collection({'title':''})
+         
+        #assertion:
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.data['title'] is not None 
+
+
+    
+    def test_if_data_valid_return_201(self ,authenticate,create_collection):
+        #AAA(Arrenge ,Act,Asert)
+
+        #Arrange
+
+        #Act :
+        #client = APIClient()
+        
+        authenticate(True)
+
+        response  = create_collection({'title':'a'})
+         
+        #assertion:
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data['id'] > 0 
+
+@pytest.mark.django_db
+class TestRetrieveCollection:
+     
+     def test_if_collection_exists_returns_200(self , api_client):
+          
+            #Arrange
+            collection = baker.make(Collection)
+
+            response = api_client.get(f'/store/collections/{collection.id}/')
+
+            assert response.status_code == status.HTTP_200_OK
+
+            assert response.data['title'] == collection.title
+            assert response.data['id'] == collection.id

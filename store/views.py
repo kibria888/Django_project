@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet,GenericViewSet
 from rest_framework.mixins import CreateModelMixin ,DestroyModelMixin ,RetrieveModelMixin
 from rest_framework.pagination import PageNumberPagination
-from .models import Product ,Collection ,OrderItem,Review,Cart,CartItem,Customer,Order
-from .serializers import ProductSerializer ,CollectionSerializer,ReviewSerializer,CartSerializer,CartItemSerializer,AddCartItemSerializer ,UpdateCartItemSerializer,CustomerSerializer,OrderSerializer,UpdateOrderSerializer,CreateOrderSerializer
+from .models import Product ,Collection ,OrderItem,Review,Cart,CartItem,Customer,Order ,ProductImage
+from .serializers import ProductSerializer,ProductImageSerializer ,CollectionSerializer,ReviewSerializer,CartSerializer,CartItemSerializer,AddCartItemSerializer ,UpdateCartItemSerializer,CustomerSerializer,OrderSerializer,UpdateOrderSerializer,CreateOrderSerializer
 from django.db.models.aggregates import Count ,Max ,Min,Avg,Sum #  ***this method are only applicable in views.py file please remember it ***
 # Create your views here.
 from .filter import ProductFilter
@@ -17,7 +17,7 @@ from .pagination import ProductPagination
 from .permissions import AdminDelorUser,AdminOrUserRead,AdminOrReadOnly,FullDjangoMOdelPermissions
 
 class ProductViewSet(ModelViewSet):
-    queryset= Product.objects.all()
+    queryset= Product.objects.prefetch_related('images').all()
     serializer_class = ProductSerializer
     filter_backends = [DjangoFilterBackend,SearchFilter,OrderingFilter]
     filterset_class = ProductFilter 
@@ -27,7 +27,6 @@ class ProductViewSet(ModelViewSet):
     ordering_fields = ['unit_price','last_update']
     pagination_class = ProductPagination
     # jekono ektay word thaklei result dibe 
-
     #pagination e always class define korte hoy ..fields define er option nai  
      
   
@@ -41,6 +40,15 @@ class ProductViewSet(ModelViewSet):
         
         return super().destroy(request, *args, **kwargs)
     
+# # ১. সব প্রোডাক্টের লিস্ট ক্যাশ করার জন্য
+#     @method_decorator(cache_page(3 * 60))
+#     def list(self, request, *args, **kwargs):
+#         return super().list(request, *args, **kwargs)
+
+#     # ২. একটি নির্দিষ্ট প্রোডাক্টের ডিটেইলস ক্যাশ করার জন্য
+#     @method_decorator(cache_page(3 * 60))
+#     def retrieve(self, request, *args, **kwargs):
+#         return super().retrieve(request, *args, **kwargs)
 
     # def get_permissions(self):
     #     if self.request.method  == 'GET':
@@ -133,7 +141,14 @@ class ProductViewSet(ModelViewSet):
 #         collection.delete()
 #         return Response(status=status.HTTP_204_NO_CONTENT)
 
+class ProductImageViewSet(ModelViewSet):
+    serializer_class = ProductImageSerializer
 
+    def get_serializer_context(self):
+        return {'product_id' :self.kwargs['product_pk']}
+
+    def get_queryset(self):
+        return  ProductImage.objects.filter(product_id = self.kwargs['product_pk'])
 
 class CollectionViewset(ModelViewSet):
     queryset =Collection.objects.annotate(product_count = Count('products')).all()

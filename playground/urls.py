@@ -3,5 +3,5 @@ from . import views
 
 urlpatterns = [
 #urlconfig
-path('hello/',views.say_hello)
+path('hello/',views.Hello.as_view())
 ]

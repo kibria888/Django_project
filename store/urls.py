@@ -13,7 +13,7 @@ router.register('Orders',views.OrderViewSet,basename='Order')
 
 products_router = routers.NestedDefaultRouter(router,'products',lookup = 'product')  #look up mainly search e use hoy example:pp.com/product/2/review eikhane look up er jonno hobe product_pk = 2
 products_router.register('reviews',views.ReviewViewSet,basename= "product-reviews")
-
+products_router.register('images',views.ProductImageViewSet,basename='product-image')
 
 cart_router = routers.NestedDefaultRouter(router,'cart',lookup = 'cart')
 cart_router.register('items',views.CartItemViewSet,basename ='cart-items')
@@ -23,7 +23,8 @@ cart_router.register('items',views.CartItemViewSet,basename ='cart-items')
 #order_router.register('items',views.OrderItemViewSet,basename ='order-items' )
 
 
-urlpatterns = router.urls + cart_router.urls +products_router.urls 
+urlpatterns = router.urls + cart_router.urls +products_router.urls #ei line ta valo vabe bujte hobe re
+
 #urlconfig
 
 

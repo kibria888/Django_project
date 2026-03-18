@@ -1,7 +1,8 @@
 from django.db import models
-from django.core.validators import MinValueValidator #validation er jonno lage 
+from django.core.validators import MinValueValidator , FileExtensionValidator#validation er jonno lage 
 from uuid import uuid4
 from django.conf import settings
+from .validator import max_size_validator
  # Create your models here.
 
 
@@ -29,6 +30,7 @@ class Customer(models.Model):
        ]
     def __str__(self):
         return f"{self.user.first_name} {self.user.last_name}"
+    
 class Collection(models.Model):
     title            = models.CharField(max_length = 20 )
     featured_product = models.ForeignKey('Product',on_delete = models.SET_NULL ,null =True ,related_name = '+') 
@@ -70,6 +72,14 @@ class Order(models.Model):
 
         ]
 
+
+class  ProductImage(models.Model):
+    product  = models.ForeignKey(Product ,on_delete=models.CASCADE ,related_name='images')
+    image = models.FileField(upload_to='store/images',
+                              validators=[max_size_validator])
+
+
+ 
 class OrderItem(models.Model):
     order      = models.ForeignKey(Order,on_delete =models.CASCADE,related_name='items') # eikhane order Item child order parent 
     product    = models.ForeignKey(Product , on_delete = models.PROTECT)

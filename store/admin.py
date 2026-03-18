@@ -4,7 +4,7 @@ from django.db.models import ProtectedError
 from . import models 
 from tags.models import TagItem
 from django.db.models import Count
-from django.utils.html import format_html 
+from django.utils.html import format_html ,urlencode
 from django.utils.http import  urlencode
 from django.urls import reverse 
 
@@ -46,16 +46,21 @@ class InventoryFilter(admin.SimpleListFilter):
             return queryset
             
 
-class TagInline(GenericTabularInline):
-    model = TagItem
-    autocomplete_fields = ['tag']
 
 
+class ProductImageInline(admin.TabularInline):
+    model = models.ProductImage
+    readonly_fields = ['thumbnail']
+
+    def thumbnail(self , instance):
+        if instance.image.name  != '':
+            return format_html(f'<img src ="{instance.image.url}" class = "thumbnail"\>')
+        return ''
 
 @admin.register(models.Product)
 class ProductAdmin(admin.ModelAdmin):
     prepopulated_fields  = {'slug': ['title'] } # vvi topic 
-    inlines = [TagInline]
+    inlines = [ProductImageInline]
     readonly_fields = ['description']
     search_fields = ['title']
     autocomplete_fields = ['collection'] #eita only tokhoni kaaj korbe jokhon .....CollectionAdmin must define "search_fields", because it's referenced by ProductAdmin.autocomplete_fields
@@ -81,6 +86,11 @@ class ProductAdmin(admin.ModelAdmin):
         
     def featured(self,Product):
         return Product.collection.featured_product   
+    
+    class Media:
+       css  = {
+           'all' :['store/style.css']
+       } 
     
 
 

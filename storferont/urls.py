@@ -23,6 +23,7 @@ import debug_toolbar
 admin.site.site_header = 'storefront Admin ' 
 admin.site.index_title = 'dokaan'
 urlpatterns = [
+    path('',include('core.urls')),
     path('admin/', admin.site.urls),
     path('playground/',include('playground.urls')), #added by me mane playground e gele sei url playground app er url e ache 
     path('store/',include('store.urls')),
@@ -31,5 +32,6 @@ urlpatterns = [
     path('auth/', include('djoser.urls.jwt')) # eita login level er info dey like auth/jwt/create or refresh or verify eigula dey
 ]
 
-if settings.DEBUG:
-    urlpatterns +=  static(settings.MEDIA_URL ,document_root = settings.MEDIA_ROOT)
+if settings.DEBUG: # sudhu matro devolopment phase ei amra image django diye handle korai tai debug thaka joruri
+    urlpatterns +=  static(settings.MEDIA_URL ,document_root = settings.MEDIA_ROOT) # jehetu media kono apps na tai url patterns diye directly load korte parbo na onno app er moto 
+# age amader static function diye eita ke normal korte hobe then amra eita url e access korte parbo ..
